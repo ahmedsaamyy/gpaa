@@ -1,0 +1,660 @@
+﻿<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GPA Calculator</title>
+    <link rel="manifest" href="data:application/manifest+json;base64,eyJuYW1lIjoiR1BBIENhbGN1bGF0b3IiLCJzaG9ydF9uYW1lIjoiR1BBIENhbGMiLCJzdGFydF91cmwiOiIvaW5kZXguaHRtbCIsImRpc3BsYXkiOiJzdGFuZGFsb25lIiwidGhlbWVfY29sb3IiOiIjMGYxNzJhIiwiYmFja2dyb3VuZF9jb2xvciI6IiMwZjE3MmEiLCJpY29ucyI6W3sic3JjIjoiaHR0cHM6Ly92aWEucGxhY2Vob2xkZXIuY29tLzE5MiIsInNpemVzIjoiMTkyeDE5MiIsInR5cGUiOiJpbWFnZS9wbmcifSx7InNyYyI6Imh0dHBzOi8vdmlhLnBsYWNlaG9sZGVyLmNvbS81MTIiLCJzaXplcyI6IjUxMng1MTIiLCJ0eXBlIjoiaW1hZ2UvcG5nIn1dfQ==">
+    <meta name="theme-color" content="#0f172a">
+    <style>
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Tahoma;
+            background: #0f172a;
+            color: #e5e7eb;
+        }
+
+        .app {
+            max-width: 1100px;
+            margin: auto;
+            padding: 15px;
+        }
+
+        .card {
+            background: #020617;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 0 20px rgba(0,0,0,.3);
+        }
+
+        button {
+            background: #2563eb;
+            color: #fff;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 10px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+            button.secondary {
+                background: #334155;
+            }
+
+        input, select {
+            width: 100%;
+            margin-top: 6px;
+            background: #020617;
+            border: 1px solid #334155;
+            color: #fff;
+            padding: 10px;
+            border-radius: 10px;
+            box-sizing: border-box;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            font-size: 14px;
+        }
+
+        th, td {
+            border: 1px solid #334155;
+            padding: 8px;
+            text-align: center;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .back-btn {
+            margin-bottom: 10px;
+        }
+
+        .result-card {
+            background: #020617;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+        }
+
+        .excellent {
+            color: #22c55e;
+        }
+
+        .very-good {
+            color: #eab308;
+        }
+
+        .good {
+            color: #3b82f6;
+        }
+
+        .weak {
+            color: #ef4444;
+        }
+
+        .error-message {
+            color: #ef4444;
+            margin-top: 10px;
+            font-size: 14px;
+        }
+
+        @media(max-width:768px) {
+            h1 {
+                font-size: 22px;
+            }
+
+            h3 {
+                font-size: 18px;
+            }
+
+            button {
+                width: 100%;
+                margin-top: 10px;
+            }
+
+            table {
+                font-size: 12px;
+            }
+
+            input, select {
+                font-size: 16px;
+            }
+
+            .card {
+                padding: 15px;
+            }
+
+            th, td {
+                padding: 6px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <header>
+            <h1>🎓 GPA Calculator</h1>
+            <p>احسب معدلك الفصلي أو التراكمي بسهولة ودقة</p>
+        </header>
+        <div class="card" id="step1">
+            <h3>اختر نوع الحساب</h3>
+            <button onclick="selectMode('term')">معدل فصلي</button>
+            <button onclick="selectMode('cum')">معدل تراكمي</button>
+            <button onclick="selectMode('both')">فصلي + تراكمي</button>
+        </div>
+        <div class="card hidden" id="termSection">
+            <button class="secondary back-btn" onclick="goBack()">⬅ رجوع</button>
+            <h3>📘 الحساب الفصلي</h3>
+            <select id="markType" onchange="toggleMarkInput()">
+                <option value="num">درجه</option>
+                <option value="grade">تقدير</option>
+            </select>
+            <div id="numInput">
+                <input id="subMark" placeholder="الدرجة">
+            </div>
+            <div id="gradeInput" class="hidden">
+                <select id="subGrade">
+                    <option value="A+">A+ - امتياز مرتفع</option>
+                    <option value="A">A - امتياز</option>
+                    <option value="B+">B+ - جيد جدا</option>
+                    <option value="B">B - جيد</option>
+                    <option value="C+">C+ - جيد مرتفع</option>
+                    <option value="C">C - جيد</option>
+                    <option value="D+">D+ - مقبول</option>
+                    <option value="D">D - مقبول</option>
+                    <option value="F">F - راسب</option>
+                </select>
+            </div>
+            <input id="subHours" placeholder="عدد الساعات" type="number" min="1" max="9">
+            <input id="subName" placeholder="اسم المادة (اختياري)">
+            <button onclick="addSubject('term')">إضافة مادة</button>
+            <div id="termError" class="error-message hidden"></div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr><th>المادة</th><th>الدرجة</th><th>الساعات</th><th>النقاط</th><th>عمليات</th></tr>
+                    </thead>
+                    <tbody id="termTable"></tbody>
+                </table>
+            </div>
+            <button onclick="calcTerm()">احسب GPA</button>
+            <div id="termResult"></div>
+        </div>
+        <div class="card hidden" id="cumSection">
+            <button class="secondary back-btn" onclick="goBack()">⬅ رجوع</button>
+            <h3>📕 الحساب التراكمي</h3>
+            <input id="termsCount" type="number" placeholder="عدد الترمات" min="1">
+            <button onclick="genCumTerms()">التالي</button>
+            <div id="cumTermsInputs"></div>
+            <div id="cumError" class="error-message hidden"></div>
+            <button class="hidden" id="calcCumBtn" onclick="calcCum()">احسب المعدل التراكمي</button>
+            <div id="cumResult"></div>
+        </div>
+        <div class="card hidden" id="bothSection">
+            <button class="secondary back-btn" onclick="goBack()">⬅ رجوع</button>
+            <h3>📚 الحساب الفصلي + التراكمي</h3>
+            <input id="bothTermsCount" type="number" placeholder="عدد الترمات" min="1">
+            <button onclick="genBothTerms()">التالي</button>
+            <div id="bothTermsInputs"></div>
+            <div id="bothError" class="error-message hidden"></div>
+            <button class="hidden" id="calcBothBtn" onclick="calcBoth()">احسب الكل</button>
+            <div id="bothResult"></div>
+        </div>
+    </div>
+    <script>
+        let mode = null;
+        let subjects = []; // For term
+        let terms = []; // For cum and both
+        let editingIndex = -1;
+        let editingTermIndex = -1;
+
+        function goBack() {
+            document.getElementById('termSection').classList.add('hidden');
+            document.getElementById('cumSection').classList.add('hidden');
+            document.getElementById('bothSection').classList.add('hidden');
+            document.getElementById('step1').classList.remove('hidden');
+            resetData();
+        }
+
+        function resetData() {
+            subjects = [];
+            terms = [];
+            editingIndex = -1;
+            editingTermIndex = -1;
+            document.querySelectorAll('input').forEach(i => i.value = '');
+            document.querySelectorAll('select').forEach(s => s.value = 'num');
+            document.getElementById('termTable').innerHTML = '';
+            document.getElementById('cumTermsInputs').innerHTML = '';
+            document.getElementById('bothTermsInputs').innerHTML = '';
+            document.getElementById('termResult').innerHTML = '';
+            document.getElementById('cumResult').innerHTML = '';
+            document.getElementById('bothResult').innerHTML = '';
+            document.getElementById('calcCumBtn').classList.add('hidden');
+            document.getElementById('calcBothBtn').classList.add('hidden');
+            hideAllErrors();
+        }
+
+        function hideAllErrors() {
+            document.querySelectorAll('.error-message').forEach(el => {
+                el.classList.add('hidden');
+                el.innerHTML = '';
+            });
+        }
+
+        function showError(id, msg) {
+            const el = document.getElementById(id);
+            el.innerHTML = msg;
+            el.classList.remove('hidden');
+        }
+
+        function selectMode(m) {
+            mode = m;
+            document.getElementById('step1').classList.add('hidden');
+            if (m === 'term') {
+                document.getElementById('termSection').classList.remove('hidden');
+                toggleMarkInput('term', null);
+            }
+            if (m === 'cum') document.getElementById('cumSection').classList.remove('hidden');
+            if (m === 'both') document.getElementById('bothSection').classList.remove('hidden');
+        }
+
+        function toggleMarkInput(section, i) {
+            let typeId = 'markType';
+            let numId = 'numInput';
+            let gradeId = 'gradeInput';
+            if (section === 'both') {
+                typeId = `markType-both-${i}`;
+                numId = `numInput-both-${i}`;
+                gradeId = `gradeInput-both-${i}`;
+            }
+            const type = document.getElementById(typeId).value;
+            document.getElementById(numId).classList.toggle('hidden', type !== 'num');
+            document.getElementById(gradeId).classList.toggle('hidden', type !== 'grade');
+        }
+
+        const gradeArabic = {
+            'A+': 'امتياز مرتفع',
+            'A': 'امتياز',
+            'B+': 'جيد جدا',
+            'B': 'جيد',
+            'C+': 'جيد مرتفع',
+            'C': 'جيد',
+            'D+': 'مقبول',
+            'D': 'مقبول',
+            'F': 'راسب'
+        };
+
+        function gradeToPoint(val, type) {
+            if (type === 'num') {
+                val = parseFloat(val);
+                if (isNaN(val) || val < 0 || val > 100) return null;
+                if (val >= 90) return 4;
+                if (val >= 85) return 3.7;
+                if (val >= 80) return 3.3;
+                if (val >= 75) return 3;
+                if (val >= 70) return 2.7;
+                if (val >= 65) return 2.3;
+                if (val >= 60) return 2;
+                if (val >= 50) return 1;
+                return 0;
+            } else {
+                val = val.toUpperCase().trim();
+                if (val === 'A+' || val === 'A') return 4;
+                if (val === 'B+') return 3.3;
+                if (val === 'B') return 3;
+                if (val === 'C+') return 2.7;
+                if (val === 'C') return 2;
+                if (val === 'D+') return 1.3;
+                if (val === 'D') return 1;
+                if (val === 'F') return 0;
+                return null;
+            }
+        }
+
+        function addSubject(section) {
+            hideAllErrors();
+            let typeId = 'markType';
+            let markId = 'subMark';
+            let gradeId = 'subGrade';
+            let hoursId = 'subHours';
+            let nameId = 'subName';
+            let errorId = 'termError';
+            let termIndex = null;
+
+            if (section.startsWith('both-')) {
+                termIndex = parseInt(section.split('-')[1]);
+                typeId = `markType-both-${termIndex}`;
+                markId = `subMark-both-${termIndex}`;
+                gradeId = `subGrade-both-${termIndex}`;
+                hoursId = `subHours-both-${termIndex}`;
+                nameId = `subName-both-${termIndex}`;
+                errorId = `bothError-${termIndex}`;
+            }
+
+            const type = document.getElementById(typeId).value;
+            const mark = type === 'num' ? document.getElementById(markId).value.trim() : document.getElementById(gradeId).value;
+            const hoursStr = document.getElementById(hoursId).value.trim();
+            const name = document.getElementById(nameId).value.trim() || 'مادة';
+
+            if (!mark) {
+                showError(errorId, 'الرجاء إدخال الدرجة أو التقدير');
+                return;
+            }
+            if (!hoursStr || isNaN(hoursStr) || parseFloat(hoursStr) <= 0 || parseFloat(hoursStr) > 9) {
+                showError(errorId, 'عدد الساعات يجب أن يكون رقم موجب بين 1 و9');
+                return;
+            }
+            const hours = parseFloat(hoursStr);
+            const point = gradeToPoint(mark, type);
+            if (point === null) {
+                showError(errorId, 'الدرجة أو التقدير غير صحيح');
+                return;
+            }
+
+            const displayMark = type === 'num' ? mark : `${mark} (${gradeArabic[mark] || ''})`;
+
+            if (section === 'term') {
+                if (editingIndex >= 0) {
+                    subjects[editingIndex] = { name, mark: displayMark, hours, point };
+                    editingIndex = -1;
+                } else {
+                    subjects.push({ name, mark: displayMark, hours, point });
+                }
+                renderTable('term');
+            } else if (section.startsWith('both-')) {
+                if (editingIndex >= 0) {
+                    terms[termIndex].subjects[editingIndex] = { name, mark: displayMark, hours, point };
+                    editingIndex = -1;
+                } else {
+                    terms[termIndex].subjects.push({ name, mark: displayMark, hours, point });
+                }
+                renderTable(`both-${termIndex}`);
+            }
+            clearSubjectInputs(section);
+        }
+
+        function clearSubjectInputs(section) {
+            let markId = 'subMark';
+            let gradeId = 'subGrade';
+            let hoursId = 'subHours';
+            let nameId = 'subName';
+            if (section.startsWith('both-')) {
+                const i = parseInt(section.split('-')[1]);
+                markId = `subMark-both-${i}`;
+                gradeId = `subGrade-both-${i}`;
+                hoursId = `subHours-both-${i}`;
+                nameId = `subName-both-${i}`;
+            }
+            document.getElementById(markId).value = '';
+            document.getElementById(gradeId).value = 'A+';
+            document.getElementById(hoursId).value = '';
+            document.getElementById(nameId).value = '';
+        }
+
+        function renderTable(section) {
+            let tbId = 'termTable';
+            let subs = subjects;
+            let termIndex = null;
+            if (section.startsWith('both-')) {
+                termIndex = parseInt(section.split('-')[1]);
+                tbId = `bothTable-${termIndex}`;
+                subs = terms[termIndex].subjects;
+            }
+            const tb = document.getElementById(tbId);
+            tb.innerHTML = '';
+            subs.forEach((s, i) => {
+                tb.innerHTML += `<tr><td>${s.name}</td><td>${s.mark}</td><td>${s.hours}</td><td>${s.point.toFixed(1)}</td><td><button onclick="editSub(${i}, '${section}')">✏️</button> <button onclick="delSub(${i}, '${section}')">❌</button></td></tr>`;
+            });
+        }
+
+        function editSub(i, section) {
+            let subs = subjects;
+            let termIndex = null;
+            let typeId = 'markType';
+            let markId = 'subMark';
+            let gradeId = 'subGrade';
+            let hoursId = 'subHours';
+            let nameId = 'subName';
+
+            if (section.startsWith('both-')) {
+                termIndex = parseInt(section.split('-')[1]);
+                subs = terms[termIndex].subjects;
+                typeId = `markType-both-${termIndex}`;
+                markId = `subMark-both-${termIndex}`;
+                gradeId = `subGrade-both-${termIndex}`;
+                hoursId = `subHours-both-${termIndex}`;
+                nameId = `subName-both-${termIndex}`;
+            }
+
+            const sub = subs[i];
+            document.getElementById(nameId).value = sub.name;
+            document.getElementById(hoursId).value = sub.hours;
+            const isNum = !isNaN(parseFloat(sub.mark));
+            document.getElementById(typeId).value = isNum ? 'num' : 'grade';
+            toggleMarkInput(section.split('-')[0], termIndex);
+            if (isNum) {
+                document.getElementById(markId).value = sub.mark;
+            } else {
+                const gradeVal = sub.mark.split(' ')[0];
+                document.getElementById(gradeId).value = gradeVal;
+            }
+            editingIndex = i;
+            editingTermIndex = termIndex;
+        }
+
+        function delSub(i, section) {
+            if (section === 'term') {
+                subjects.splice(i, 1);
+                renderTable('term');
+            } else if (section.startsWith('both-')) {
+                const termIndex = parseInt(section.split('-')[1]);
+                terms[termIndex].subjects.splice(i, 1);
+                renderTable(section);
+            }
+        }
+
+        function calcTerm() {
+            hideAllErrors();
+            if (subjects.length === 0) {
+                showError('termError', 'أضف مواد أولاً');
+                return;
+            }
+            let tp = 0, th = 0, failed = 0, passedHours = 0;
+            subjects.forEach(s => {
+                tp += s.point * s.hours;
+                th += s.hours;
+                if (s.point === 0) failed++;
+                else passedHours += s.hours;
+            });
+            const gpa = th > 0 ? (tp / th) : 0;
+            const percentage = (gpa / 4) * 100;
+            const grade = getGrade(gpa);
+            const colorClass = getColorClass(grade);
+            document.getElementById('termResult').innerHTML = `<div class="result-card">
+                    <h3>📊 النتيجة</h3>
+                    <p>GPA: ${gpa.toFixed(2)}</p>
+                    <p>النسبة المئوية التقريبية: ${percentage.toFixed(2)}%</p>
+                    <p class="${colorClass}">التقدير العام: ${grade}</p>
+                    <p>عدد المواد: ${subjects.length}</p>
+                    <p>عدد مواد الرسوب: ${failed}</p>
+                    <p>إجمالي الساعات: ${th}</p>
+                    <p>إجمالي الساعات المجتازة: ${passedHours}</p>
+                </div>`;
+        }
+
+        function getGrade(gpa) {
+            if (gpa >= 3.6) return 'ممتاز';
+            if (gpa >= 3) return 'جيد جداً';
+            if (gpa >= 2) return 'جيد';
+            return 'ضعيف';
+        }
+
+        function getColorClass(grade) {
+            if (grade === 'ممتاز') return 'excellent';
+            if (grade === 'جيد جداً') return 'very-good';
+            if (grade === 'جيد') return 'good';
+            return 'weak';
+        }
+
+        function genCumTerms() {
+            hideAllErrors();
+            const n = parseInt(document.getElementById('termsCount').value);
+            if (isNaN(n) || n < 1) {
+                showError('cumError', 'أدخل عدد ترمات صحيح');
+                return;
+            }
+            terms = Array.from({ length: n }, () => ({ gpa: 0, hours: 0 }));
+            const box = document.getElementById('cumTermsInputs');
+            box.innerHTML = '';
+            for (let i = 0; i < n; i++) {
+                box.innerHTML += `
+                        <h4>ترم ${i + 1}</h4>
+                        <input id="termGpa-${i}" placeholder="GPA الترم (0-4)" type="number" min="0" max="4" step="0.01">
+                        <input id="termHours-${i}" placeholder="إجمالي الساعات" type="number" min="1">
+                    `;
+            }
+            document.getElementById('calcCumBtn').classList.remove('hidden');
+        }
+
+        function calcCum() {
+            hideAllErrors();
+            let totalPoints = 0, totalHours = 0;
+            let valid = true;
+            terms.forEach((term, i) => {
+                const gpa = parseFloat(document.getElementById(`termGpa-${i}`).value);
+                const hours = parseFloat(document.getElementById(`termHours-${i}`).value);
+                if (isNaN(gpa) || gpa < 0 || gpa > 4 || isNaN(hours) || hours < 1) {
+                    valid = false;
+                    return;
+                }
+                totalPoints += gpa * hours;
+                totalHours += hours;
+            });
+            if (!valid) {
+                showError('cumError', 'تأكد من إدخال GPA (0-4) وساعات صحيحة لكل ترم');
+                return;
+            }
+            const gpa = totalHours > 0 ? (totalPoints / totalHours) : 0;
+            const percentage = (gpa / 4) * 100;
+            document.getElementById('cumResult').innerHTML = `<div class="result-card">
+                    <h3>📊 النتيجة التراكمية</h3>
+                    <p>Cumulative GPA: ${gpa.toFixed(2)}</p>
+                    <p>النسبة المئوية التقريبية: ${percentage.toFixed(2)}%</p>
+                    <p>إجمالي الساعات: ${totalHours}</p>
+                    <p>إجمالي النقاط: ${totalPoints.toFixed(2)}</p>
+                </div>`;
+        }
+
+        function genBothTerms() {
+            hideAllErrors();
+            const n = parseInt(document.getElementById('bothTermsCount').value);
+            if (isNaN(n) || n < 1) {
+                showError('bothError', 'أدخل عدد ترمات صحيح');
+                return;
+            }
+            terms = Array.from({ length: n }, () => ({ subjects: [], totalHours: 0, totalPoints: 0 }));
+            const box = document.getElementById('bothTermsInputs');
+            box.innerHTML = '';
+            for (let i = 0; i < n; i++) {
+                box.innerHTML += `
+                        <div class="card">
+                            <h4>ترم ${i + 1}</h4>
+                            <select id="markType-both-${i}" onchange="toggleMarkInput('both', ${i})">
+                                <option value="num">رقم</option>
+                                <option value="grade">تقدير</option>
+                            </select>
+                            <div id="numInput-both-${i}">
+                                <input id="subMark-both-${i}" placeholder="الدرجة">
+                            </div>
+                            <div id="gradeInput-both-${i}" class="hidden">
+                                <select id="subGrade-both-${i}">
+                                    <option value="A+">A+ - امتياز مرتفع</option>
+                                    <option value="A">A - امتياز</option>
+                                    <option value="B+">B+ - جيد جدا</option>
+                                    <option value="B">B - جيد</option>
+                                    <option value="C+">C+ - جيد مرتفع</option>
+                                    <option value="C">C - جيد</option>
+                                    <option value="D+">D+ - مقبول</option>
+                                    <option value="D">D - مقبول</option>
+                                    <option value="F">F - راسب</option>
+                                </select>
+                            </div>
+                            <input id="subHours-both-${i}" placeholder="عدد الساعات" type="number" min="1" max="9">
+                            <input id="subName-both-${i}" placeholder="اسم المادة (اختياري)">
+                            <button onclick="addSubject('both-${i}')">إضافة مادة</button>
+                            <div id="bothError-${i}" class="error-message hidden"></div>
+                            <div class="table-wrap">
+                                <table>
+                                    <thead><tr><th>المادة</th><th>الدرجة</th><th>الساعات</th><th>النقاط</th><th>عمليات</th></tr></thead>
+                                    <tbody id="bothTable-${i}"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    `;
+            }
+            document.getElementById('calcBothBtn').classList.remove('hidden');
+        }
+
+        function calcBoth() {
+            hideAllErrors();
+            let totalPoints = 0, totalHours = 0, allValid = true, termResults = '';
+            terms.forEach((term, i) => {
+                if (term.subjects.length === 0) {
+                    allValid = false;
+                    return;
+                }
+                let tp = 0, th = 0, failed = 0, passedHours = 0;
+                term.subjects.forEach(s => {
+                    tp += s.point * s.hours;
+                    th += s.hours;
+                    if (s.point === 0) failed++;
+                    else passedHours += s.hours;
+                });
+                const termGpa = th > 0 ? (tp / th) : 0;
+                const termPercentage = (termGpa / 4) * 100;
+                const termGrade = getGrade(termGpa);
+                const colorClass = getColorClass(termGrade);
+                termResults += `<div class="result-card">
+                        <h4>ترم ${i + 1}</h4>
+                        <p>GPA: ${termGpa.toFixed(2)}</p>
+                        <p>النسبة المئوية: ${termPercentage.toFixed(2)}%</p>
+                        <p class="${colorClass}">التقدير: ${termGrade}</p>
+                        <p>عدد المواد: ${term.subjects.length}</p>
+                        <p>عدد الرسوب: ${failed}</p>
+                        <p>إجمالي الساعات: ${th}</p>
+                        <p>الساعات المجتازة: ${passedHours}</p>
+                    </div>`;
+                totalPoints += tp;
+                totalHours += th;
+            });
+            if (!allValid) {
+                showError('bothError', 'أضف مواد لكل الترمات');
+                return;
+            }
+            const cumGpa = totalHours > 0 ? (totalPoints / totalHours) : 0;
+            const cumPercentage = (cumGpa / 4) * 100;
+            document.getElementById('bothResult').innerHTML = termResults + `<div class="result-card">
+                    <h3>📊 النتيجة التراكمية</h3>
+                    <p>Cumulative GPA: ${cumGpa.toFixed(2)}</p>
+                    <p>النسبة المئوية التقريبية: ${cumPercentage.toFixed(2)}%</p>
+                    <p>إجمالي الساعات: ${totalHours}</p>
+                    <p>إجمالي النقاط: ${totalPoints.toFixed(2)}</p>
+                </div>`;
+        }
+    </script>
+</body>
+</html>
